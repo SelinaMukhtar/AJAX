@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="./ajax.css">
+   
+    <title>AJAX</title>
+ 
+</head>
+<body>
+    <p id="loading">Загрузка данных...</p>
+    <div id="data"></div>
+             <div id="posts-container"></div>
+              <script>
+
+const xhr = new XMLHttpRequest();
+
+xhr.onload = function () {
+    const posts = JSON.parse(this.responseText);
+
+    // --- Task 3: Titles only ---
+
+    //creates new ul element
+    const ul = document.createElement('ul');
+
+    //loops through every post array
+    posts.forEach(post => {
+
+        const li = document.createElement('li'); 
+        li.textContent = post.title;
+        ul.appendChild(li);
+    });
+    document.getElementById('posts-container').appendChild(ul);
+
+    // *** Task 4: Title + Body + User ID ***
+    const fullList = document.createElement("ul");
+    posts.forEach(post => {
+        const li = document.createElement("li"); //Creates an <li> (list item) element for a single post.
+
+        const title = document.createElement("h3");// Sets its text to the post’s title property.
+        title.textContent = post.title;
+
+        const body = document.createElement("p"); // Sets its text to the post’s body property.
+        body.textContent = post.body;
+
+        const userId = document.createElement("small"); //Creates a <small> element (smaller, less important text). Adds "User ID: " + the post’s userId.
+        userId.textContent = "User ID: " + post.userId;
+
+        //Adds the title, body, and user ID elements inside the <li> for that post
+        li.appendChild(title);
+        li.appendChild(body);
+        li.appendChild(userId);
+        //Adds the finished <li> to <ul> list.
+        fullList.appendChild(li);
+    });
+
+    //Places the <ul> list with all posts into the web page’s <body>.
+    document.body.appendChild(fullList);
+};
+
+xhr.onerror = function () {
+    console.log("Ошибка, попробуйте снова...");
+};
+
+xhr.open("GET", "https://jsonplaceholder.typicode.com/posts");
+xhr.send();
+
+
+
+// *** Task 5: Errors detection ***
+
+const newReq = new XMLHttpRequest();
+
+newReq.onload = function () {
+    if (newReq.status >= 200 && newReq.status < 300) {
+        const postss = JSON.parse(newReq.responseText);
+
+        const fullList = document.createElement("ul");
+        postss.forEach(post => {
+            const li = document.createElement("li");
+
+            const title = document.createElement("h3");
+            title.textContent = post.title;
+
+            const body = document.createElement("p");
+            body.textContent = post.body;
+
+            const userId = document.createElement("small");
+            userId.textContent = "User ID: " + post.userId;
+
+            li.appendChild(title);
+            li.appendChild(body);
+            li.appendChild(userId);
+            fullList.appendChild(li);
+        });
+
+        document.body.appendChild(fullList);
+    } else {
+        const errorMsg = document.createElement("p");
+        errorMsg.textContent = "Ошибка: " + newReq.status + " — данные не загружены.";
+        errorMsg.style.color = "red";
+        document.body.appendChild(errorMsg);
+    }
+};
+
+newReq.onerror = function () {
+    const errorMsg = document.createElement("p");
+    errorMsg.textContent = "Ошибка: не удалось подключиться к серверу.";
+    errorMsg.style.color = "red";
+    document.body.appendChild(errorMsg);
+};
+
+newReq.open("GET", "https://jsonplaceholder.typicode.com/posts");
+newReq.send();
+
+
+
+//6
+
+
+const loading = document.getElementById("loading");
+const dataDiv = document.getElementById("data");
+
+const xhrNew = new XMLHttpRequest();
+xhrNew.open("GET", "https://jsonplaceholder.typicode.com/posts/1");
+
+xhrNew.onload = function () {
+loading.style.display = "none";
+
+if(xhrNew.status === 200) {
+    const data = JSON.parse(xhrNew.responseText);
+    dataDiv.innerHTML = `<h3>${data.title}</h3><p>${data.body}</p>`;
+
+} else {
+dataDiv.textContent = "Произоша ошибка загрузки данных";
+}
+};
+
+xhrNew.onerror = function () {
+    loading.style.display = "none";
+    dataDiv.textContent = "Ошибка сети ...";
+};
+
+
+xhrNew.send()
+
+
+
+
+
+
+
+
+
+
+</script>
+</body>
+</html>
